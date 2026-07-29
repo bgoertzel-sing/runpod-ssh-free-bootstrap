@@ -33,3 +33,12 @@ Only public, license-explicit input URLs belong in a bundle. Do not add API
 tokens, Git credentials, Cloudflare/S3 URLs with embedded signatures, model
 caches, or personal data. Public source availability does not authorize a
 compute run.
+
+## Transport probe
+
+`bootstrap/probe-payload.sh` creates a small provenance artifact without
+printing environment variables. `bootstrap/download-runpodctl.sh` retrieves
+one pinned official CLI binary by SHA-256, solely for its Croc transport; and
+`bootstrap/send-result-croc.sh` returns the archive through a caller-selected
+rendezvous code. These scripts are locally tested but require a separately
+approved provider probe before their startup-command behavior is claimed.

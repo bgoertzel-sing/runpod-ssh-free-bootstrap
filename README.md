@@ -42,3 +42,6 @@ one pinned official CLI binary by SHA-256, solely for its Croc transport; and
 `bootstrap/send-result-croc.sh` returns the archive through a caller-selected
 rendezvous code. These scripts are locally tested but require a separately
 approved provider probe before their startup-command behavior is claimed.
+`bootstrap/run-remote-probe.sh` combines those steps into the container-side
+probe: it verifies the public RelaLeap bundle, emits a compact record, and
+returns it through Croc. Its `--no-send` mode exercises preparation locally.

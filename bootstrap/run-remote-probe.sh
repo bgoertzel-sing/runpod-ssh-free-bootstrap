@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Self-starting no-science probe for a RunPod container with no SSH dependency.
+# v3: uses runpodctl's bundled croc transport. runpodctl send appends the
+# chosen relay index to the code; the local receiver loops over indices 0-20.
 set -euo pipefail
 
 if [[ "$#" -lt 1 || "$#" -gt 2 ]]; then
-  echo "usage: $0 <croc-rendezvous-code> [--no-send]" >&2
+  echo "usage: $0 <croc-rendezvous-code-base> [--no-send]" >&2
   exit 2
 fi
 
@@ -31,7 +33,7 @@ tar -xzf "$source_archive" -C "$root/source"
 test -f "$root/source/relaleap-settle-sweep/scripts/run_cleanroom_epc_settle_sweep_grid.sh"
 
 {
-  echo "schema=runpod-ssh-free-bootstrap.remote-probe.v1"
+  echo "schema=runpod-ssh-free-bootstrap.remote-probe.v3"
   date -u +"observed_at=%Y-%m-%dT%H:%M:%SZ"
   echo "hostname=$(hostname)"
   echo "kernel=$(uname -sr)"
@@ -57,4 +59,17 @@ if [[ "$actual_cli_sha" != "$cli_sha" ]]; then
   exit 1
 fi
 chmod 755 "$cli"
-exec "$cli" send "$root/probe-result.tar.gz" --code "$code"
+
+attempt=1
+max_attempts="${SSH_FREE_SEND_MAX_ATTEMPTS:-15}"
+while [[ "$attempt" -le "$max_attempts" ]]; do
+  echo "runpodctl send attempt $attempt/$max_attempts"
+  if timeout 300 "$cli" send --code "$code" "$root/probe-result.tar.gz"; then
+    echo "runpodctl send completed"
+    exit 0
+  fi
+  attempt=$((attempt + 1))
+  sleep 20
+done
+echo "runpodctl send exhausted retries" >&2
+exit 1

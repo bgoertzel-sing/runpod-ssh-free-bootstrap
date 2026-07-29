@@ -1,0 +1,8 @@
+*.tar.gz
+*.zip
+*.pt
+*.bin
+__pycache__/
+.pytest_cache/
+results/
+artifacts/

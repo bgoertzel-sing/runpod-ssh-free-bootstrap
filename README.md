@@ -27,6 +27,10 @@ before either scientific job uses this path.
 - `manifests/`: source and public-input provenance;
 - release assets: immutable source bundles and checksum manifest.
 
+`v0.2.0` adds the MusicGen full-corpus v2 bundle. It retains the frozen
+scientific source and changes only the execution preflight: complete spaCy
+import closure and truthful terminal-status reporting.
+
 ## Security boundary
 
 Only public, license-explicit input URLs belong in a bundle. Do not add API
